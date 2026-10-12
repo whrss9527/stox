@@ -155,6 +155,7 @@ jobs:
           ls -la dist/Stox.app/Contents/MacOS dist/Stox.app/Contents/Resources
           plutil -lint dist/Stox.app/Contents/Resources/*.lproj/*.strings
           codesign --verify --deep --strict --verbose=2 dist/Stox.app
+          python3 scripts/check-widget-bundle.py dist/Stox.app --register
       - name: Idle footprint (stacked ticker and sparklines)
         # 真实行情不可用时保留诊断但不影响发布；没有有效数据时不能据此判定性能问题已解决。
         continue-on-error: true
@@ -288,6 +289,7 @@ jobs:
           python3 scripts/candidate-version.py --bundle dist/appstore/Stox.app
           plutil -p dist/appstore/Stox.app/Contents/Info.plist
           codesign -d --entitlements - dist/appstore/Stox.app
+          python3 scripts/check-widget-bundle.py dist/appstore/Stox.app --register
           lipo -info dist/appstore/Stox.app/Contents/MacOS/Stox
           pkgutil --payload-files dist/Stox-AppStore.pkg | head -20
       - name: Sandbox launch test
