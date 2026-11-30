@@ -17,7 +17,7 @@ public struct WidgetQuote: Codable, Equatable, Sendable, Identifiable {
         englishName = item.displayName(with: quote, english: true)
         price = quote.flatMap { $0.price.isFinite && $0.price > 0 ? $0.price : nil }
         changePercent = quote.flatMap { $0.changePercent.isFinite ? $0.changePercent : nil }
-        priceDecimals = min(max(quote?.priceDecimals ?? 2, 0), 6)
+        priceDecimals = min(max(quote?.priceDecimals ?? 2, 0), 8)
         quoteTime = quote?.timestamp
     }
 
@@ -67,7 +67,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
               snapshot.schemaVersion == version, snapshot.quotes.count <= 500,
               Set(snapshot.quotes.map(\.id)).count == snapshot.quotes.count,
               snapshot.quotes.allSatisfy({
-                  (0...6).contains($0.priceDecimals) && ($0.price.map { $0.isFinite && $0 > 0 } ?? true)
+                  (0...8).contains($0.priceDecimals) && ($0.price.map { $0.isFinite && $0 > 0 } ?? true)
                     && ($0.changePercent.map(\.isFinite) ?? true)
               }) else { return nil }
         return snapshot

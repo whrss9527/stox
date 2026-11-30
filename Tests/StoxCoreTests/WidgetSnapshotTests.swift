@@ -62,6 +62,16 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertNil(WidgetSnapshot.decode(try JSONSerialization.data(withJSONObject: json)))
     }
 
+    func testSmallCryptoPriceKeepsEightDecimals() throws {
+        let coin = try XCTUnwrap(Symbol("ccDOGEUSDT"))
+        let price = 0.00000912
+        let quote = Quote(symbol: coin, name: "DOGE", price: price, previousClose: 0.000009,
+                          priceDecimals: CryptoCatalog.priceDecimals(for: price))
+        let value = WidgetSnapshot(items: [WatchItem(symbol: coin)], quotes: [coin: quote], now: now)
+        XCTAssertEqual(value.quotes[0].priceDecimals, 8)
+        XCTAssertEqual(WidgetSnapshot.decode(try JSONEncoder().encode(value)), value)
+    }
+
     func testInvalidPriceIsNotExportedAndLinkCarriesOnlySymbol() throws {
         let quote = Quote(symbol: symbol, name: "Test", price: .infinity, previousClose: 99, changePercent: .nan)
         let value = WidgetSnapshot(items: [WatchItem(symbol: symbol)], quotes: [symbol: quote], now: now)
