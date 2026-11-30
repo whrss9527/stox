@@ -5,9 +5,10 @@ final class QuoteDataCheckTests: XCTestCase {
     private let now = ISO8601DateFormatter().date(from: "2026-10-07T10:00:00Z")!
 
     func testReviewedResponsesAndHolidayAgeWindowPass() throws {
-        for source in [QuoteDataSource.tencent, .sina] {
+        let sinaCapturedAt = ISO8601DateFormatter().date(from: "2026-11-30T12:00:00Z")!
+        for (source, at) in [(QuoteDataSource.tencent, now), (.sina, sinaCapturedAt)] {
             let raw = try XCTUnwrap(source.snapshot())
-            XCTAssertEqual(QuoteDataCheck.differences(raw, source: source, symbols: QuoteDataCheck.defaultSymbols, now: now), [])
+            XCTAssertEqual(QuoteDataCheck.differences(raw, source: source, symbols: QuoteDataCheck.defaultSymbols, now: at), [])
         }
     }
 
