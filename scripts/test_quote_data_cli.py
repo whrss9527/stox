@@ -26,8 +26,8 @@ class QuoteDataCLITests(unittest.TestCase):
                               capture_output=True, text=True, timeout=10)
 
     def test_reviewed_raw_responses_pass(self):
-        for source, ext in [('tencent', 'txt'), ('sina', 'bin')]:
-            result = self.run_cli('--source', source, '--raw', str(SNAPSHOTS / f'{source}.{ext}'), '--at', '2026-10-07T10:00:00Z')
+        for source, ext, at in [('tencent', 'txt', '2026-10-07T10:00:00Z'), ('sina', 'bin', '2026-11-30T12:00:00Z')]:
+            result = self.run_cli('--source', source, '--raw', str(SNAPSHOTS / f'{source}.{ext}'), '--at', at)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_field_drift_and_bad_arguments_fail(self):
