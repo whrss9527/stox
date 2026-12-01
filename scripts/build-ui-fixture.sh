@@ -38,6 +38,8 @@ xcodebuild build -project Stox.xcodeproj -scheme Stox -configuration Debug \
 mkdir -p "$(dirname "$output")"
 rm -rf "$output"
 ditto "$derived/Build/Products/Debug/Stox.app" "$output"
+# 夹具只检查主程序窗口；去掉未签名的小组件扩展，整个包按单个沙盒 App 重新签名。
+rm -rf "$output/Contents/PlugIns"
 if [[ -e "$output/Contents/MacOS/Stox.debug.dylib" || -e "$output/Contents/MacOS/__preview.dylib" ]]; then
   echo "error: fixture must link directly without unsigned Debug/preview dylibs" >&2
   exit 1

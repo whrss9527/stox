@@ -6,16 +6,19 @@ import StoxCore
 final class StoxLinkHandler {
     private let show: () -> Void
     private let add: (Symbol) -> Void
+    private let reveal: (Symbol) -> Void
     private let fetch: @MainActor (Symbol) async throws -> Quote?
     private let pasteboard: NSPasteboard
     private var generation: UInt64 = 0
     private var pending: Task<Void, Never>?
 
     init(pasteboard: NSPasteboard = .general, show: @escaping () -> Void,
-         add: @escaping (Symbol) -> Void, fetch: @escaping @MainActor (Symbol) async throws -> Quote?) {
+         add: @escaping (Symbol) -> Void, reveal: @escaping (Symbol) -> Void,
+         fetch: @escaping @MainActor (Symbol) async throws -> Quote?) {
         self.pasteboard = pasteboard
         self.show = show
         self.add = add
+        self.reveal = reveal
         self.fetch = fetch
     }
 
@@ -31,6 +34,8 @@ final class StoxLinkHandler {
         switch link {
         case .show: show()
         case .add(let symbol): add(symbol)
+        case .widget(let symbol?): reveal(symbol)
+        case .widget(nil): show()
         case .quote(let symbol):
             let owner = generation
             let change = pasteboard.changeCount

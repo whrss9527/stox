@@ -5,6 +5,8 @@ public enum StoxLink: Equatable, Sendable {
     case show
     case add(Symbol)
     case quote(Symbol)
+    /// 小组件点击：带一只能识别的证券时定位到它，否则只打开面板。
+    case widget(Symbol?)
 
     public init?(_ url: URL) {
         guard url.absoluteString.utf8.count <= 4096,
@@ -22,6 +24,9 @@ public enum StoxLink: Equatable, Sendable {
                   !code.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),
                   let symbol = SymbolInput.parse(code) else { return nil }
             self = parts.host?.lowercased() == "add" ? .add(symbol) : .quote(symbol)
+        case "widget":
+            let symbols = query.filter { $0.name == "symbol" }
+            self = .widget(symbols.count == 1 ? symbols[0].value.flatMap { Symbol($0) } : nil)
         default: return nil
         }
     }

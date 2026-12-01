@@ -51,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var signalSources: [DispatchSourceSignal] = []
     private let pathMonitor = NWPathMonitor()
     private var networkWasAvailable: Bool?
+    private let widgetPublisher = WidgetPublisher()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installSignalHandlers()
@@ -60,6 +61,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SettingsWindowController.shared.configure(settings: settings, store: store, sync: sync)
 
         #if !STOX_UI_FIXTURE
+        store.$items.combineLatest(store.$quotes)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] items, quotes in self?.widgetPublisher.publish(items: items, quotes: quotes) }
+            .store(in: &cancellables)
+
         Notifier.shared.setUp()
         Notifier.shared.onOpen = { [weak self] route in
             if route == Notifier.aboutRoute {
@@ -125,6 +131,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         linkHandler = StoxLinkHandler(show: { [weak self] in self?.statusController?.openPanel() },
                                       add: { [weak self] symbol in
             self?.store.add(symbol)
+            self?.statusController?.reveal(symbol)
+        }, reveal: { [weak self] symbol in
             self?.statusController?.reveal(symbol)
         }, fetch: { [weak self] symbol in
             guard let self else { return nil }
